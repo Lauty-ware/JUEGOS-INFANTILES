@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sala de 5 años - Juegos Avanzados</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #cfd8dc; font-family: 'Comic Neue', system-ui; padding: 20px; }
+        .barra { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .boton-volver { background: #546e7a; color: white; padding: 10px 24px; border-radius: 40px; border: none; font-weight: bold; cursor: pointer; }
+        h2 { color: #1e3a5f; }
+        .juegos-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .juego-card { background: #ffecb3; border-radius: 56px; padding: 1rem; }
+        .juego-titulo { font-size: 1.8rem; background: #ffe0a3; border-radius: 28px; text-align: center; margin-bottom: 1rem; }
+        .zona-juego { min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        .reloj { font-size: 2rem; background: #f5f5f5; padding: 5px 15px; border-radius: 60px; }
+        input, select { padding: 8px; font-size: 1.1rem; border-radius: 30px; border: 1px solid #aaa; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="barra">
+    <button class="boton-volver" onclick="location.href='index.html'">🏠 Inicio</button>
+    <h2>🦊 Sala de 5 años - Súper juegos</h2>
+    <div style="width:80px;"></div>
+</div>
+<div class="juegos-container">
+    <!-- Juego 1: Reloj digital (horas simples) -->
+    <div class="juego-card">
+        <div class="juego-titulo">⏰ ¿Qué hora es?</div>
+        <div class="zona-juego" id="relojGame">
+            <div class="reloj" id="horaMostrada">12:00</div>
+            <input type="number" id="horaInput" placeholder="hora (1-12)" min="1" max="12">
+            <input type="number" id="minutoInput" placeholder="min (00)" min="0" max="59" step="5">
+            <button id="checkHora">Comprobar hora</button>
+            <div id="relojFeedback">Escribe la hora que ves</div>
+        </div>
+    </div>
+    <!-- Juego 2: Sopa de letras mini -->
+    <div class="juego-card">
+        <div class="juego-titulo">🔍 Sopa de letras: SOL</div>
+        <div class="zona-juego">
+            <div id="sopaGrid" style="display:grid; grid-template-columns:repeat(3,60px); gap:5px; background:#fff7e0; padding:10px; border-radius:20px;"></div>
+            <div id="sopaFeedback">Encuentra S O L (en orden)</div>
+        </div>
+    </div>
+    <!-- Juego 3: Mayor o menor (comparar números hasta 20) -->
+    <div class="juego-card">
+        <div class="juego-titulo">📊 Mayor o menor</div>
+        <div class="zona-juego" id="compararGame">
+            <div id="numA">15</div>
+            <div><button id="mayorBtn"> > Mayor</button> <button id="menorBtn"> < Menor</button> <button id="igualBtn"> = Igual</button></div>
+            <div id="compararFeedback">Compara los números</div>
+        </div>
+    </div>
+    <!-- Juego 4: Secuencia lógica -->
+    <div class="juego-card">
+        <div class="juego-titulo">🧩 ¿Qué sigue?</div>
+        <div class="zona-juego">
+            <div id="secuencia">🟥 🟨 🟩 🟥 🟨 __</div>
+            <div><button class="opcionSec">🟩</button><button class="opcionSec">🟨</button><button class="opcionSec">🟥</button></div>
+            <div id="secuenciaFeedback">Completa la secuencia</div>
+        </div>
+    </div>
+</div>
+<script>
+    // JUEGO RELOJ
+    let horaActual = 12, minActual = 0;
+    function generarHora() {
+        horaActual = Math.floor(Math.random() * 12) + 1;
+        const minutos = [0,15,30,45];
+        minActual = minutos[Math.floor(Math.random()*minutos.length)];
+        let horaStr = `${horaActual}:${minActual.toString().padStart(2,'0')}`;
+        document.getElementById('horaMostrada').innerHTML = horaStr;
+    }
+    generarHora();
+    document.getElementById('checkHora').onclick = () => {
+        let h = parseInt(document.getElementById('horaInput').value);
+        let m = parseInt(document.getElementById('minutoInput').value);
+        if(isNaN(m)) m=0;
+        if(h === horaActual && m === minActual) {
+            document.getElementById('relojFeedback').innerHTML = '🎉 Correcto! +1';
+            generarHora();
+        } else {
+            document.getElementById('relojFeedback').innerHTML = '❌ No, observa bien la hora';
+        }
+        setTimeout(() => { if(document.getElementById('relojFeedback').innerHTML.includes('Correcto')) document.getElementById('relojFeedback').innerHTML = 'Escribe la hora que ves'; }, 1800);
+    };
+    // SOPA DE LETRAS: encontrar la palabra SOL en grid 3x3
+    const letrasGrid = [
+        ['S','O','L'],
+        ['A','B','C'],
+        ['D','E','F']
+    ];
+    let pasos = 0; let letrasEncontradas = [];
+    function construirSopa(){
+        const gridDiv = document.getElementById('sopaGrid');
+        gridDiv.innerHTML = '';
+        for(let i=0;i<3;i++){
+            for(let j=0;j<3;j++){
+                const btn = document.createElement('button');
+                btn.textContent = letrasGrid[i][j];
+                btn.style.width='60px'; btn.style.height='60px'; btn.style.fontSize='1.8rem'; btn.style.borderRadius='20px'; btn.style.background='#fff1b5'; btn.style.cursor='pointer';
+                btn.onclick = () => {
+                    const esperada = ['S','O','L'][pasos];
+                    if(letrasGrid[i][j] === esperada){
+                        btn.style.background = '#a5d6a5';
+                        btn.disabled = true;
+                        letrasEncontradas.push(letrasGrid[i][j]);
+                        pasos++;
+                        if(pasos === 3){
+                            document.getElementById('sopaFeedback').innerHTML = '🏆 ¡Encontraste SOL! Nueva sopa';
+                            pasos = 0; letrasEncontradas=[];
+                            setTimeout(()=>{
+                                document.getElementById('sopaFeedback').innerHTML = 'Encuentra S O L (en orden)';
+                                construirSopa();
+                            }, 1500);
+                        } else {
+                            document.getElementById('sopaFeedback').innerHTML = `Sigue: falta ${['S','O','L'][pasos]}`;
+                        }
+                    } else {
+                        document.getElementById('sopaFeedback').innerHTML = `❌ No es la letra ${['S','O','L'][pasos]}. Empieza de nuevo`;
+                        pasos=0; letrasEncontradas=[];
+                        construirSopa();
+                    }
+                };
+                gridDiv.appendChild(btn);
+            }
+        }
+    }
+    construirSopa();
+    // Mayor o menor
+    let num1 = 8, num2 = 12;
+    function nuevaComparacion(){
+        num1 = Math.floor(Math.random()*20)+1;
+        num2 = Math.floor(Math.random()*20)+1;
+        document.getElementById('numA').innerHTML = `${num1}  ?  ${num2}`;
+    }
+    nuevaComparacion();
+    document.getElementById('mayorBtn').onclick = () => { if(num1>num2) acierto(); else error(); };
+    document.getElementById('menorBtn').onclick = () => { if(num1<num2) acierto(); else error(); };
+    document.getElementById('igualBtn').onclick = () => { if(num1===num2) acierto(); else error(); };
+    function acierto(){ document.getElementById('compararFeedback').innerHTML = '✅ ¡Excelente!'; nuevaComparacion(); setTimeout(()=>{ document.getElementById('compararFeedback').innerHTML = 'Compara los números'; },1500);}
+    function error(){ document.getElementById('compararFeedback').innerHTML = '❌ No, inténtalo'; setTimeout(()=>{ document.getElementById('compararFeedback').innerHTML = 'Compara los números'; },1200);}
+    // Secuencia lógica
+    let secuenciaActual = ['🟥','🟨','🟩','🟥','🟨'];
+    function actualizarSecuencia(){
+        let html = secuenciaActual.join(' ') + ' __';
+        document.getElementById('secuencia').innerHTML = html;
+    }
+    actualizarSecuencia();
+    document.querySelectorAll('.opcionSec').forEach(btn => {
+        btn.onclick = (e) => {
+            let elegido = e.target.textContent;
+            if(elegido === '🟩') {
+                document.getElementById('secuenciaFeedback').innerHTML = '🎉 Correcto, sigue el patrón 🟥🟨🟩';
+                secuenciaActual.push('🟩');
+                if(secuenciaActual.length > 6) secuenciaActual = ['🟥','🟨','🟩','🟥','🟨'];
+                actualizarSecuencia();
+            } else {
+                document.getElementById('secuenciaFeedback').innerHTML = '❌ Revisa el patrón de colores';
+            }
+            setTimeout(()=>{ document.getElementById('secuenciaFeedback').innerHTML = 'Completa la secuencia'; }, 1500);
+        };
+    });
+</script>
+</body>
+</html>

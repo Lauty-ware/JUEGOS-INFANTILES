@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Inicio - Juegos Infantiles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            background: linear-gradient(135deg, #f9f3e6 0%, #ffe6f0 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #ff6b6b;
+            text-shadow: 4px 4px 0 #ffd93d;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .sala-card {
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 260px;
+            cursor: pointer;
+        }
+
+        .sala-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 40px rgba(0,0,0,0.15);
+        }
+
+        /* El botón ocupa TODO el espacio del card */
+        .sala-btn {
+            width: 100%;
+            padding: 2rem 1rem;
+            font-size: 2rem;
+            font-weight: bold;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: inherit;
+            border-radius: 40px;
+            transition: all 0.1s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Los colores de cada sala se aplican directamente al botón */
+        .sala-3 {
+            background-color: #a8e6cf;
+            color: #1e5f4b;
+            box-shadow: 0 8px 0 #6b9c89;
+        }
+
+        .sala-4 {
+            background-color: #ffd3b6;
+            color: #b45f2b;
+            box-shadow: 0 8px 0 #e6a17a;
+        }
+
+        .sala-5 {
+            background-color: #ffaaa5;
+            color: #8b3c2c;
+            box-shadow: 0 8px 0 #d46b5e;
+        }
+
+        /* Efecto de clic real */
+        .sala-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        .emoji-big {
+            font-size: 4rem;
+            display: block;
+        }
+
+        footer {
+            margin-top: 3rem;
+            font-size: 0.9rem;
+            color: #aaa;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            h1 { font-size: 2rem; }
+            .sala-card { width: 200px; }
+            .sala-btn { font-size: 1.4rem; padding: 1.5rem; }
+            .emoji-big { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎮 Elige tu Sala de Juegos 🎨</h1>
+    <div class="container">
+        <!-- Sala de 3 años -->
+        <div class="sala-card">
+            <button class="sala-btn sala-3" onclick="window.location.href='sala3.html'">
+                <span class="emoji-big">🐣</span>
+                SALA DE 3
+            </button>
+        </div>
+
+        <!-- Sala de 4 años -->
+        <div class="sala-card">
+            <button class="sala-btn sala-4" onclick="window.location.href='sala4.html'">
+                <span class="emoji-big">🐥</span>
+                SALA DE 4
+            </button>
+        </div>
+
+        <!-- Sala de 5 años -->
+        <div class="sala-card">
+            <button class="sala-btn sala-5" onclick="window.location.href='sala5.html'">
+                <span class="emoji-big">🦊</span>
+                SALA DE 5
+            </button>
+        </div>
+    </div>
+    <footer>✨ Juegos educativos para aprender jugando ✨</footer>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sala de 4 - Juegos Educativos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Comic Neue', monospace; background: #fff3e0; padding: 20px; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .back-btn { background: #ffaa66; border: none; padding: 12px 20px; border-radius: 40px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        h2 { color: #d84315; }
+        .grid-juegos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .juego { background: #ffe0b5; border-radius: 48px; padding: 1rem; box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        .tit-juego { font-size: 1.5rem; background: #fff0b5; border-radius: 50px; text-align: center; margin-bottom: 1rem; }
+        .area { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 260px; }
+        .numero-boton { background: #7cb342; color: white; font-size: 2rem; width: 70px; height: 70px; border-radius: 30px; border: none; margin: 5px; cursor: pointer; }
+        .memory-card { background: #cddc39; width: 70px; height: 70px; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; margin: 5px; border-radius: 20px; cursor: pointer; }
+        .feedback { background: #f5f5dc; border-radius: 20px; padding: 6px 12px; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <button class="back-btn" onclick="location.href='index.html'">← Inicio</button>
+    <h2>🐥 Sala de 4 años - Aprendamos</h2>
+    <div style="width:80px;"></div>
+</div>
+<div class="grid-juegos">
+    <!-- Juego 1: Ordenar números -->
+    <div class="juego">
+        <div class="tit-juego">🔢 Ordena los números</div>
+        <div class="area" id="ordenarArea">
+            <div id="numerosDesorden"></div>
+            <button id="checkOrden">Comprobar orden</button>
+            <div id="ordenFeedback" class="feedback">Ordena del 1 al 3</div>
+        </div>
+    </div>
+    <!-- Juego 2: Memoria de pares -->
+    <div class="juego">
+        <div class="tit-juego">🧠 Memoria de frutas</div>
+        <div class="area" id="memoriaArea">
+            <div id="memoryGrid"></div>
+            <div id="memoryFeedback" class="feedback">Encuentra las parejas</div>
+        </div>
+    </div>
+    <!-- Juego 3: Sumas simples (hasta 5) -->
+    <div class="juego">
+        <div class="tit-juego">➕ Sumas fáciles</div>
+        <div class="area" id="sumasArea">
+            <div id="preguntaSuma">2 + 1 = ?</div>
+            <div><button class="numero-boton" data-sum="1">1</button><button class="numero-boton" data-sum="2">2</button><button class="numero-boton" data-sum="3">3</button><button class="numero-boton" data-sum="4">4</button><button class="numero-boton" data-sum="5">5</button></div>
+            <div id="sumaFeedback" class="feedback">Elige la respuesta</div>
+        </div>
+    </div>
+    <!-- Juego 4: ¿Qué letra falta? (vocales) -->
+    <div class="juego">
+        <div class="tit-juego">🔤 Vocales</div>
+        <div class="area" id="vocalesArea">
+            <div id="palabraEjemplo">_ _ A _</div>
+            <div><button class="numero-boton" style="background:#ff8a65;">A</button><button class="numero-boton" style="background:#ff8a65;">E</button><button class="numero-boton" style="background:#ff8a65;">I</button><button class="numero-boton" style="background:#ff8a65;">O</button><button class="numero-boton" style="background:#ff8a65;">U</button></div>
+            <div id="vocalFeedback" class="feedback">Elige la vocal correcta</div>
+        </div>
+    </div>
+</div>
+<script>
+    // JUEGO ORDENAR NUMEROS
+    let numeros = [1,2,3];
+    function mezclarNumeros(){
+        let mezcla = [...numeros];
+        for(let i=mezcla.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]]; }
+        const cont = document.getElementById('numerosDesorden');
+        cont.innerHTML = '';
+        mezcla.forEach((num, idx) => {
+            const btn = document.createElement('button');
+            btn.textContent = num;
+            btn.style.fontSize='2rem'; btn.style.margin='8px'; btn.style.width='70px'; btn.style.background='#ffb74d'; btn.style.borderRadius='20px'; btn.style.border='none';
+            btn.onclick = () => {
+                const currentDiv = document.getElementById('numerosDesorden');
+                const children = Array.from(currentDiv.children);
+                const currentIndex = children.indexOf(btn);
+                if(currentIndex > 0){
+                    const previous = children[currentIndex-1];
+                    const prevNum = parseInt(previous.textContent);
+                    const currentNum = parseInt(btn.textContent);
+                    if(currentNum < prevNum){
+                        currentDiv.insertBefore(btn, previous);
+                    } else alert('Debe ser menor que el anterior');
+                } else { alert('Primer elemento, ya está bien'); }
+            };
+            cont.appendChild(btn);
+        });
+    }
+    mezclarNumeros();
+    document.getElementById('checkOrden').onclick = () => {
+        const div = document.getElementById('numerosDesorden');
+        const btns = Array.from(div.children);
+        const values = btns.map(b => parseInt(b.textContent));
+        let ordenado = true;
+        for(let i=0;i<values.length-1;i++) if(values[i] > values[i+1]) ordenado=false;
+        if(ordenado) document.getElementById('ordenFeedback').innerHTML = '✅ ¡Orden correcto!'; else document.getElementById('ordenFeedback').innerHTML = '❌ No está ordenado, intercambia haciendo clic';
+        setTimeout(() => { if(document.getElementById('ordenFeedback').innerHTML.includes('correcto')) mezclarNumeros(); document.getElementById('ordenFeedback').innerHTML = 'Ordena del 1 al 3'; }, 2000);
+    };
+    // MEMORIA
+    const frutas = ['🍎','🍎','🍌','🍌','🍒','🍒'];
+    let shuffledFrutas = [...frutas];
+    let abiertas = [], bloqueado = false, paresEncontrados = 0;
+    function reiniciarMemoria(){
+        for(let i=shuffledFrutas.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [shuffledFrutas[i], shuffledFrutas[j]] = [shuffledFrutas[j], shuffledFrutas[i]]; }
+        abiertas = []; paresEncontrados=0; bloqueado=false;
+        renderMemoria();
+        document.getElementById('memoryFeedback').innerHTML='Encuentra las parejas';
+    }
+    function renderMemoria(){
+        const grid = document.getElementById('memoryGrid');
+        grid.innerHTML = '';
+        shuffledFrutas.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'memory-card';
+            card.style.background = abiertas.includes(idx) ? '#fff3b0' : '#cddc39';
+            card.textContent = abiertas.includes(idx) ? item : '?';
+            card.onclick = () => manejarClick(idx);
+            grid.appendChild(card);
+        });
+    }
+    function manejarClick(idx){
+        if(bloqueado) return;
+        if(abiertas.includes(idx)) return;
+        if(abiertas.length === 2) return;
+        abiertas.push(idx);
+        renderMemoria();
+        if(abiertas.length === 2){
+            bloqueado = true;
+            const [a,b] = abiertas;
+            if(shuffledFrutas[a] === shuffledFrutas[b]){
+                paresEncontrados++;
+                document.getElementById('memoryFeedback').innerHTML = '🎉 Pareja encontrada!';
+                abiertas = [];
+                if(paresEncontrados === 3) { document.getElementById('memoryFeedback').innerHTML = '🏆 Ganaste! Nueva ronda'; reiniciarMemoria(); }
+                bloqueado = false;
+                renderMemoria();
+            } else {
+                setTimeout(() => { abiertas = []; renderMemoria(); bloqueado=false; document.getElementById('memoryFeedback').innerHTML='Intenta otra vez'; }, 800);
+            }
+        }
+    }
+    reiniciarMemoria();
+    // SUMAS
+    let num1=1, num2=1, respuestaCorrecta;
+    function nuevaSuma(){
+        num1 = Math.floor(Math.random()*4)+1;
+        num2 = Math.floor(Math.random()*4)+1;
+        if(num1+num2 > 5) { num1=2; num2=2; }
+        respuestaCorrecta = num1+num2;
+        document.getElementById('preguntaSuma').innerHTML = `${num1} + ${num2} = ?`;
+    }
+    nuevaSuma();
+    document.querySelectorAll('[data-sum]').forEach(btn => {
+        btn.onclick = (e) => {
+            let resp = parseInt(btn.getAttribute('data-sum'));
+            if(resp === respuestaCorrecta){
+                document.getElementById('sumaFeedback').innerHTML = '✅ ¡Muy bien! +1 punto';
+                nuevaSuma();
+            } else {
+                document.getElementById('sumaFeedback').innerHTML = '❌ Intenta otra vez';
+            }
+            setTimeout(() => { if(document.getElementById('sumaFeedback').innerHTML.includes('Muy bien')) document.getElementById('sumaFeedback').innerHTML = 'Elige la respuesta'; }, 1500);
+        };
+    });
+    // VOCALES: palabra con vocal faltante.
+    const palabras = ['P_LOTA','C_S_', 'M_S_','G_T_'];
+    const soluciones = ['A','A','U','A'];
+    let idxActual=0;
+    function nuevaPalabra(){
+        idxActual = Math.floor(Math.random()*palabras.length);
+        document.getElementById('palabraEjemplo').innerHTML = palabras[idxActual];
+        document.getElementById('vocalFeedback').innerHTML = '¿Qué vocal falta?';
+    }
+    nuevaPalabra();
+    document.querySelectorAll('#vocalesArea .numero-boton').forEach(btn => {
+        btn.onclick = () => {
+            const letra = btn.textContent;
+            if(letra === soluciones[idxActual]) {
+                document.getElementById('vocalFeedback').innerHTML = '✅ Correcto! '+palabras[idxActual].replace('_',letra);
+                nuevaPalabra();
+            } else {
+                document.getElementById('vocalFeedback').innerHTML = '❌ No, prueba otra vocal';
+            }
+            setTimeout(() => { if(document.getElementById('vocalFeedback').innerHTML.includes('Correcto')){} }, 1200);
+        };
+    });
+</script>
+</body>
+</html>

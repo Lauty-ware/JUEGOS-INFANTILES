@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Sala de 3 - Juegos Infantiles</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+            background: #e0f7fa;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .back-btn {
+            background: #ffb74d;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 4px 0 #e67e22;
+            transition: 0.05s linear;
+        }
+        .back-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e67e22; }
+        h2 { color: #0277bd; font-size: 2rem; }
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .game-card {
+            background: white;
+            border-radius: 48px;
+            padding: 1rem;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+        .game-title {
+            text-align: center;
+            font-size: 1.5rem;
+            background: #fff9c4;
+            border-radius: 60px;
+            padding: 0.3rem;
+            margin-bottom: 1rem;
+            color: #f57c00;
+        }
+        .game-area {
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        button, .color-btn, .animal-btn {
+            background: #ffca28;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            margin: 5px;
+        }
+        .color-box {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: inline-block;
+            margin: 8px;
+        }
+        .feedback {
+            font-size: 1.3rem;
+            background: #e1f5fe;
+            padding: 6px 12px;
+            border-radius: 28px;
+        }
+        .shape { font-size: 3rem; }
+        @media (max-width: 650px) { .games-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="header">
+    <button class="back-btn" onclick="location.href='index.html'">← Volver al inicio</button>
+    <h2>🐣 Sala de 3 años</h2>
+    <div style="width:80px;"></div>
+</div>
+<div class="games-grid">
+    <!-- JUEGO 1: COLORS (tocar color correcto) -->
+    <div class="game-card">
+        <div class="game-title">🎨 Encuentra el color</div>
+        <div class="game-area" id="colorGame">
+            <div id="colorQuestion">👉 Toca el color <strong style="font-size:1.8rem;">ROJO</strong></div>
+            <div id="colorOptions"></div>
+            <div id="colorFeedback" class="feedback">¡Toca un color!</div>
+        </div>
+    </div>
+    <!-- JUEGO 2: Contar animales -->
+    <div class="game-card">
+        <div class="game-title">🔢 ¿Cuántos ves?</div>
+        <div class="game-area" id="countGame">
+            <div id="animalIcons">🐶 🐶 🐶</div>
+            <button id="count1">1</button><button id="count2">2</button><button id="count3">3</button>
+            <div id="countFeedback" class="feedback">¿Cuántos perritos?</div>
+        </div>
+    </div>
+    <!-- JUEGO 3: Sonidos de animales -->
+    <div class="game-card">
+        <div class="game-title">🐄 ¿Quién dice? (audio)</div>
+        <div class="game-area" id="soundGame">
+            <button class="animal-btn" data-animal="perro">🐕 Perro</button>
+            <button class="animal-btn" data-animal="gato">🐈 Gato</button>
+            <button class="animal-btn" data-animal="vaca">🐄 Vaca</button>
+            <div id="soundFeedback" class="feedback">Presiona el animal que dice "GUAU"</div>
+        </div>
+    </div>
+    <!-- JUEGO 4: Emparejar formas -->
+    <div class="game-card">
+        <div class="game-title">🔺 Empareja la forma</div>
+        <div class="game-area" id="shapeGame">
+            <div id="targetShape" class="shape">🔴</div>
+            <div id="shapeOptions"></div>
+            <div id="shapeFeedback" class="feedback">Elige la misma forma</div>
+        </div>
+    </div>
+</div>
+<script>
+    // Juego 1: Colores
+    const colors = ['rojo', 'azul', 'amarillo'];
+    const colorMap = { rojo: '#e53935', azul: '#1e88e5', amarillo: '#fdd835' };
+    let currentColor = 'rojo';
+    function newColorQuestion() {
+        const randomIndex = Math.floor(Math.random() * colors.length);
+        currentColor = colors[randomIndex];
+        document.getElementById('colorQuestion').innerHTML = `👉 Toca el color <strong style="font-size:1.8rem;">${currentColor.toUpperCase()}</strong>`;
+        const optionsDiv = document.getElementById('colorOptions');
+        optionsDiv.innerHTML = '';
+        const shuffled = [...colors];
+        for(let i=shuffled.length - 1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+        shuffled.forEach(col => {
+            const box = document.createElement('div');
+            box.className = 'color-box';
+            box.style.backgroundColor = colorMap[col];
+            box.style.width = '70px'; box.style.height = '70px';
+            box.onclick = () => {
+                if(col === currentColor) document.getElementById('colorFeedback').innerHTML = '✅ ¡Muy bien! ' + currentColor;
+                else document.getElementById('colorFeedback').innerHTML = '❌ Intenta de nuevo. Toca el ' + currentColor;
+                setTimeout(() => newColorQuestion(), 1000);
+            };
+            optionsDiv.appendChild(box);
+        });
+    }
+    newColorQuestion();
+
+    // Juego 2: Contar
+    let currentCount = 3;
+    function refreshCountGame() {
+        const num = Math.floor(Math.random() * 3) + 1;
+        currentCount = num;
+        const icons = {1:'🐶',2:'🐶 🐶',3:'🐶 🐶 🐶'};
+        document.getElementById('animalIcons').innerHTML = icons[num];
+    }
+    refreshCountGame();
+    document.getElementById('count1').onclick = () => checkCount(1);
+    document.getElementById('count2').onclick = () => checkCount(2);
+    document.getElementById('count3').onclick = () => checkCount(3);
+    function checkCount(selected){
+        if(selected === currentCount) {
+            document.getElementById('countFeedback').innerHTML = '✅ Correcto, hay ' + currentCount + ' 🐶';
+            refreshCountGame();
+        } else {
+            document.getElementById('countFeedback').innerHTML = '❌ No, vuelve a contar';
+        }
+        setTimeout(() => { if(document.getElementById('countFeedback').innerHTML !== '✅ Correcto, hay ' + currentCount){} }, 1500);
+    }
+
+    // Juego 3: Sonidos (simulado texto + audio simple Web Speech)
+    const soundFeedback = document.getElementById('soundFeedback');
+    document.querySelectorAll('.animal-btn').forEach(btn => {
+        btn.onclick = () => {
+            const animal = btn.getAttribute('data-animal');
+            if(animal === 'perro') soundFeedback.innerHTML = '🎉 ¡Correcto! El perro dice GUAU';
+            else soundFeedback.innerHTML = '😅 No, el que dice GUAU es el perro. Vuelve a intentar';
+            setTimeout(() => { if(soundFeedback.innerHTML.includes('Correcto')) soundFeedback.innerHTML = 'Presiona el animal que dice "GUAU"'; }, 1800);
+        };
+    });
+
+    // Juego 4: Formas
+    const shapes = ['🔴','🟠','🔺','⬛'];
+    const shapeNames = { '🔴':'círculo rojo','🟠':'círculo naranja','🔺':'triángulo','⬛':'cuadrado' };
+    let targetShape = '🔴';
+    function newShapeGame(){
+        const randomShape = shapes[Math.floor(Math.random() * shapes.length)];
+        targetShape = randomShape;
+        document.getElementById('targetShape').innerHTML = targetShape;
+        const optionsDiv = document.getElementById('shapeOptions');
+        optionsDiv.innerHTML = '';
+        const shuffled = [...shapes];
+        for(let i=shuffled.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+        shuffled.forEach(sh => {
+            const btn = document.createElement('button');
+            btn.textContent = sh;
+            btn.style.fontSize = '2rem';
+            btn.style.margin = '8px';
+            btn.onclick = () => {
+                if(sh === targetShape) {
+                    document.getElementById('shapeFeedback').innerHTML = '✅ ¡Excelente! misma forma';
+                    newShapeGame();
+                } else {
+                    document.getElementById('shapeFeedback').innerHTML = '❌ No es igual, mira bien';
+                }
+                setTimeout(() => { if(document.getElementById('shapeFeedback').innerHTML !== '✅ ¡Excelente! misma forma') document.getElementById('shapeFeedback').innerHTML = 'Elige la misma forma'; }, 1200);
+            };
+            optionsDiv.appendChild(btn);
+        });
+    }
+    newShapeGame();
+</script>
+</body>
+</html>
